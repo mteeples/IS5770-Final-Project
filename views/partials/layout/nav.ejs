@@ -5,7 +5,12 @@
       <li class="nav-item"><a class="nav-link" href="/gear">Gear</a></li>
       <li class="nav-item"><a class="nav-link" href="/members">Members</a></li>
       <li class="nav-item"><a class="nav-link" href="/checkouts">Checkouts</a></li>
-      <li class="nav-item"><a class="btn btn-light btn-sm mt-1" href="/checkouts/new">Check Out Gear</a></li>
+      <% if (username) { %>
+        <li class="nav-item"><a class="btn btn-light btn-sm mt-1" href="/checkouts/new">Check Out Gear</a></li>
+        <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+      <% } else { %>
+        <li class="nav-item"><a class="btn btn-light btn-sm mt-1" href="/oauth2/redirect/google">Sign In</a></li>
+      <% } %>
     </ul>
   </div>
 </nav>

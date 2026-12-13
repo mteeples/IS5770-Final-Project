@@ -4,8 +4,8 @@
 <%- include("../partials/components/page-header", {
   heading: member.getFullName(),
   subheading: `${member.email} · member since ${member.joinedOn}`,
-  actionLabel: "Check out gear",
-  actionHref: `/checkouts/new?memberId=${member.id}`,
+  actionLabel: username ? "Check out gear" : null,
+  actionHref: username ? `/checkouts/new?memberId=${member.id}` : null,
 }) %>
 
 <h2 class="h5 mb-3">Checked out now</h2>

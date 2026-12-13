@@ -12,10 +12,17 @@ const index = async (req, res) => {
   };
   const dueNext = await CheckoutModel.getOpen();
 
-  // Also get recently viewed items from the session to display
+  // Get recently viewed items from the session to display
   const recentlyViewed = req.session.recentlyViewed || [];
+  const username = req.session.passport?.user?.name || null;
 
-  res.render("index", { title: "Dashboard", stats, dueNext, recentlyViewed });
+  res.render("index", {
+    title: "Dashboard",
+    stats,
+    dueNext,
+    recentlyViewed,
+    username,
+  });
 };
 
 module.exports = { index };

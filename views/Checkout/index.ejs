@@ -3,8 +3,8 @@
 <%- include("../partials/components/page-header", {
   heading: "Checkouts",
   subheading: `${open.length} item(s) out right now`,
-  actionLabel: "+ Check Out Gear",
-  actionHref: "/checkouts/new",
+  actionLabel: username ? "+ Check Out Gear" : null,
+  actionHref: username ? "/checkouts/new" : null,
 }) %>
 
 <%- include("../partials/components/checkout-table", {

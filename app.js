@@ -10,6 +10,8 @@ const { requestLogger } = require("./middleware/logger");
 const { runServer, mongoosePromise } = require("./startApp");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
+const passport = require("passport");
+require("./auth/Google");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,6 +29,7 @@ app.use(
     cookie: { maxAge: 60 * 60 * 1000 },
   }),
 );
+app.use(passport.authenticate("session"));
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -41,6 +44,25 @@ app.get("/", Home.index);
 app.use("/gear", gearRoutes);
 app.use("/members", memberRoutes);
 app.use("/checkouts", checkoutRoutes);
+
+app.get("/logout", (req, res) => {
+  req.logOut((err) => {
+    if (err) {
+      console.log(err);
+    } else {
+      res.redirect("/");
+    }
+  });
+});
+
+app.get(
+  "/oauth2/redirect/google",
+  passport.authenticate("google", {
+    successRedirect: "/checkouts",
+    failureRedirect: "/",
+    keepSessionInfo: true,
+  }),
+);
 
 // Anything that didn't match a route above
 app.use((req, res) => {

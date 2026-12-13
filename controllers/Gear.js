@@ -16,18 +16,20 @@ const findGear = async (req, res) => {
 };
 
 // Add and Edit share one form view. A new item has no id yet.
-const renderForm = (res, gear, title, errors = []) => {
+const renderForm = (res, username, gear, title, errors = []) => {
   res.status(errors.length ? 400 : 200).render("Gear/form", {
     title,
     gear,
     action: gear.id ? `/gear/${gear.id}/edit` : "/gear",
     conditions: GearModel.conditions,
     errors,
+    username,
   });
 };
 
 // GET /gear   optional: ?category=Winter
 const index = async (req, res) => {
+  const username = req.session.passport?.user?.name || null;
   const category = req.query.category || null;
   const gear = await GearModel.getGear(category);
   const categories = await GearModel.getCategories();
@@ -36,11 +38,13 @@ const index = async (req, res) => {
     gear,
     categories,
     category,
+    username,
   });
 };
 
 // GET /gear/:id
 const show = async (req, res) => {
+  const username = req.session.passport?.user?.name || null;
   const gear = await findGear(req, res);
   if (!gear) {
     return;
@@ -67,20 +71,23 @@ const show = async (req, res) => {
       history,
       qrCode,
       pageUrl,
+      username,
     }),
   );
 };
 
 // GET /gear/new
 const newForm = (req, res) => {
-  renderForm(res, new GearModel({ condition: "Good" }), "Add Gear");
+  const username = req.session.passport?.user?.name || null;
+  renderForm(res, username, new GearModel({ condition: "Good" }), "Add Gear");
 };
 
 // POST /gear
 const create = async (req, res) => {
+  const username = req.session.passport?.user?.name || null;
   const { gear, errors } = GearModel.fromForm(req.body);
   if (errors.length) {
-    return renderForm(res, gear, "Add Gear", errors);
+    return renderForm(res, username, gear, "Add Gear", errors);
   }
   await gear.save();
   res.redirect(`/gear/${gear.id}`);
@@ -88,15 +95,17 @@ const create = async (req, res) => {
 
 // GET /gear/:id/edit
 const edit = async (req, res) => {
+  const username = req.session.passport?.user?.name || null;
   const gear = await findGear(req, res);
   if (!gear) {
     return;
   }
-  renderForm(res, gear, `Edit ${gear.name}`);
+  renderForm(res, username, gear, `Edit ${gear.name}`);
 };
 
 // POST /gear/:id/edit
 const update = async (req, res) => {
+  const username = req.session.passport?.user?.name || null;
   const existing = await findGear(req, res);
   if (!existing) {
     return;
@@ -105,7 +114,7 @@ const update = async (req, res) => {
   const title = `Edit ${existing.name}`;
   const { gear, errors } = GearModel.fromForm(req.body, existing);
   if (errors.length) {
-    return renderForm(res, gear, title, errors);
+    return renderForm(res, username, gear, title, errors);
   }
   await gear.save();
   res.redirect(`/gear/${gear.id}`);
