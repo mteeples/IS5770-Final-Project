@@ -6,9 +6,10 @@ const findGear = async (req, res) => {
   const id = Number(req.params.id);
   const gear = Number.isSafeInteger(id) ? await GearModel.findById(id) : null;
   if (!gear) {
-    return res.status(404).json({
+    res.status(404).json({
       errors: [`Gear #${req.params.id} doesn't exist (or was removed).`],
     });
+    return;
   }
   return gear;
 };
@@ -35,6 +36,7 @@ async function readGear(req, res) {
 async function updateGear(req, res) {
   // Will send 404 if not found
   const existing = await findGear(req, res);
+  if (!existing) return;
 
   const { gear, errors } = GearModel.fromForm(req.body, existing);
   if (errors.length) {
@@ -48,6 +50,7 @@ async function updateGear(req, res) {
 async function deleteGear(req, res) {
   // Will send 404 if not found
   const existing = await findGear(req, res);
+  if (!existing) return;
 
   const deleted = await GearModel.delete(existing);
 
