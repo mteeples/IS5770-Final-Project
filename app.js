@@ -6,6 +6,7 @@ const Home = require("./controllers/Home");
 const gearRoutes = require("./routes/Gear");
 const memberRoutes = require("./routes/Member");
 const checkoutRoutes = require("./routes/Checkout");
+const apiRoutes = require("./routes/API");
 const { requestLogger } = require("./middleware/logger");
 const { runServer, mongoosePromise } = require("./startApp");
 const session = require("express-session");
@@ -44,6 +45,7 @@ app.get("/", Home.index);
 app.use("/gear", gearRoutes);
 app.use("/members", memberRoutes);
 app.use("/checkouts", checkoutRoutes);
+app.use("/api", apiRoutes);
 
 app.get("/logout", (req, res) => {
   req.logOut((err) => {
