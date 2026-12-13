@@ -11,7 +11,11 @@ const index = async (req, res) => {
     overdue: await CheckoutModel.countOverdue(),
   };
   const dueNext = await CheckoutModel.getOpen();
-  res.render("index", { title: "Dashboard", stats, dueNext });
+
+  // Also get recently viewed items from the session to display
+  const recentlyViewed = req.session.recentlyViewed || [];
+
+  res.render("index", { title: "Dashboard", stats, dueNext, recentlyViewed });
 };
 
 module.exports = { index };

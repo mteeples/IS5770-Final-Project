@@ -7,10 +7,26 @@ const gearRoutes = require("./routes/Gear");
 const memberRoutes = require("./routes/Member");
 const checkoutRoutes = require("./routes/Checkout");
 const { requestLogger } = require("./middleware/logger");
-const { runServer } = require("./startApp");
+const { runServer, mongoosePromise } = require("./startApp");
+const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Configure sessions
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+      clientPromise: mongoosePromise.then((m) => m.connection.getClient()),
+    }),
+    rolling: true,
+    cookie: { maxAge: 60 * 60 * 1000 },
+  }),
+);
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));

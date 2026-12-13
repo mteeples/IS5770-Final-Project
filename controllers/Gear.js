@@ -7,7 +7,10 @@ const findGear = async (req, res) => {
   const id = Number(req.params.id);
   const gear = Number.isSafeInteger(id) ? await GearModel.findById(id) : null;
   if (!gear) {
-    res.status(404).render("404", { title: "Not Found", message: `Gear #${req.params.id} doesn't exist (or was removed).` });
+    res.status(404).render("404", {
+      title: "Not Found",
+      message: `Gear #${req.params.id} doesn't exist (or was removed).`,
+    });
   }
   return gear;
 };
@@ -28,7 +31,12 @@ const index = async (req, res) => {
   const category = req.query.category || null;
   const gear = await GearModel.getGear(category);
   const categories = await GearModel.getCategories();
-  res.render("Gear/index", { title: "Gear Catalog", gear, categories, category });
+  res.render("Gear/index", {
+    title: "Gear Catalog",
+    gear,
+    categories,
+    category,
+  });
 };
 
 // GET /gear/:id
@@ -39,11 +47,28 @@ const show = async (req, res) => {
   }
   const history = await CheckoutModel.getForGear(gear.id);
 
+  // Add gear to session to display history
+  // I don't want duplicates in the list, so I filter the existing
+  // list and add the new entry to the top
+  const recentlyViewed = req.session.recentlyViewed || [];
+  req.session.recentlyViewed = [
+    gear,
+    ...recentlyViewed.filter((row) => row.id !== gear.id),
+  ];
+
   // Question 11: a printable QR tag that points back to this page
   const pageUrl = `${req.protocol}://${req.get("host")}/gear/${gear.id}`;
   const qrCode = await QRCode.toDataURL(pageUrl, { width: 180, margin: 1 });
 
-  res.render("Gear/show", { title: gear.name, gear, history, qrCode, pageUrl });
+  req.session.save(() =>
+    res.render("Gear/show", {
+      title: gear.name,
+      gear,
+      history,
+      qrCode,
+      pageUrl,
+    }),
+  );
 };
 
 // GET /gear/new

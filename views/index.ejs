@@ -20,4 +20,27 @@
   emptyMessage: "Nothing is checked out right now. Every piece of gear is on the shelf.",
 }) %>
 
+<!-- Copied from the gear page -->
+<h2 class="h5 mb-3">Recently viewed gear</h2>
+<% if (recentlyViewed.length) { %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+      <thead class="table-light"><tr><th>Name</th><th>Category</th><th>Condition</th><th>Daily fee</th><th>Status</th></tr></thead>
+      <tbody>
+        <% recentlyViewed.forEach(item => { %>
+          <tr>
+            <td><a href="/gear/<%= item.id %>" class="fw-semibold"><%= item.name %></a></td>
+            <td><%= item.category %></td>
+            <td><%= item.condition %></td>
+            <td><%- include("partials/components/money", { amount: item.dailyFee }) %></td>
+            <td><%- include("partials/components/status-badge", { isAvailable: item.isAvailable }) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <%- include("partials/components/empty-state", { message: "You haven't viewed any gear in this session yet." }) %>
+<% } %>
+
 <%- include("partials/layout/bottom") %>
